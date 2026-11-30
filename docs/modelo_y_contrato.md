@@ -175,3 +175,16 @@ Cobertura de M01_temperature (esperadas 1440): antes 1439 presentes (0,99931); d
 - La observación tardía entra como nueva y no duplica nada: la clave sensor_id + timestamp_utc distingue lo ya aceptado.
 - Los episodios se mantienen en 6: un hueco solo se convierte en episodio si son 10 o más muestras seguidas, y aquí faltaba una.
 - Scripts usados: `scripts/ver_reconciliacion.py` y `scripts/ver_cobertura.py` (código propio).
+
+## Persistencia (P09)
+
+Comprobación con `scripts/persistence.py`, que captura el hash SHA256 de los ficheros (raw, late, snapshots y punteros) y el contenido de las tablas `machines`, `sensors`, `catalog_settings` y `runs` de PostgreSQL, antes y después de reiniciar.
+
+Qué hice: `persistence.py before`, `docker compose down` (sin `-v`, así que el volumen `pgdata` se conserva), `docker compose up -d --wait db dashboard` y `persistence.py after`.
+
+Resultado (`data/reports/persistence.json`):
+- `passed: true`; captura antes 02:42:05 UTC y después 02:42:25 UTC (30-11-2026).
+- 31692 observaciones consolidadas y 6 episodios, iguales antes y después.
+- 45 ficheros con SHA256 idéntico; 6 máquinas, 22 sensores, 5 ajustes de catálogo y 3 ejecuciones en PostgreSQL.
+
+Limitación: esto prueba que los datos sobreviven a **recrear los contenedores**. No prueba un reinicio de Docker Desktop ni del equipo, que no he hecho. El script solo compara estados.
